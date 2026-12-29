@@ -8,7 +8,9 @@ chown -R www-data:www-data storage bootstrap/cache
 
 # Write .env from injected container environment once (APP_KEY is provided externally
 # so the key remains stable across rebuilds and encrypted fields stay readable).
-if [ ! -f .env ]; then
+# Dokploy may inject its own unquoted .env; always regenerate from .env.example
+# plus trusted container env vars so Dotenv syntax is valid.
+if true; then
   cp .env.example .env
   php -r '
     $envFile = "/var/www/html/.env";
