@@ -4,6 +4,7 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+      libcurl4-openssl-dev \
       libfreetype6-dev \
       libjpeg62-turbo-dev \
       libpng-dev \
