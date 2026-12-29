@@ -65,7 +65,7 @@ runuser -u www-data -- php artisan migrate --force --no-interaction
 
 # Idempotently create the admin and merchant accounts, Live keys, and webhook config.
 # The merchant UPI ID (VPA) is intentionally left for setup in the gateway admin dashboard.
-runuser -u www-data -- php artisan tinker --no-interaction --execute='
+HOME=/tmp XDG_CONFIG_HOME=/tmp runuser -u www-data -- php artisan tinker --no-interaction --execute='
   $installer = app(\App\Support\InstallationManager::class);
   $adminEmail = env("GATEWAY_ADMIN_EMAIL", "");
   $adminPassword = env("GATEWAY_ADMIN_PASSWORD", "");
