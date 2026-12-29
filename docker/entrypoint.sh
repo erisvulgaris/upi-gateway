@@ -99,7 +99,8 @@ HOME=/tmp XDG_CONFIG_HOME=/tmp runuser -u www-data -- php artisan tinker --no-in
     }
     if ($update) $merchant->forceFill($update)->save();
     echo "[upi-gateway] merchant=" . $merchant->email . " api_key_sha256=" . hash("sha256", (string) $merchant->api_key) . " api_secret_set=" . ($merchant->api_secret ? "yes" : "no") . " webhook_secret_set=" . ($merchant->webhook_secret ? "yes" : "no") . PHP_EOL;
-    echo "[upi-gateway] env_api_key_sha256=" . hash("sha256", (string) env("GATEWAY_LIVE_API_KEY", "")) . PHP_EOL;
+    echo "[upi-gateway] merchant_api_secret_sha256=" . hash("sha256", (string) $merchant->api_secret) . " merchant_webhook_secret_sha256=" . hash("sha256", (string) $merchant->webhook_secret) . PHP_EOL;
+    echo "[upi-gateway] env_api_key_sha256=" . hash("sha256", (string) env("GATEWAY_LIVE_API_KEY", "")) . " env_api_secret_sha256=" . hash("sha256", (string) env("GATEWAY_LIVE_API_SECRET", "")) . " env_webhook_secret_sha256=" . hash("sha256", (string) env("GATEWAY_LIVE_WEBHOOK_SECRET", "")) . PHP_EOL;
   }
 
   if (!$installer->isInstalled()) {
