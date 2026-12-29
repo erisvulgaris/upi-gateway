@@ -33,4 +33,5 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
     && chmod +x docker/entrypoint.sh
 
 COPY docker/entrypoint.sh /usr/local/bin/upi-entrypoint
+RUN chmod 755 /usr/local/bin/upi-entrypoint
 ENTRYPOINT ["/usr/local/bin/upi-entrypoint"]
