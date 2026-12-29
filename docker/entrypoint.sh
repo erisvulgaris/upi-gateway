@@ -13,34 +13,30 @@ if [ ! -f .env ]; then
   php -r '
     $envFile = "/var/www/html/.env";
     $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    $keys = [
-      "APP_NAME", "APP_ENV", "APP_KEY", "APP_DEBUG", "APP_URL", "ASSET_URL",
-      "TRUSTED_PROXIES", "ALLOW_REGISTRATION", "LOG_CHANNEL", "LOG_STACK", "LOG_LEVEL",
-      "DB_CONNECTION", "DB_HOST", "DB_PORT", "DB_DATABASE", "DB_USERNAME", "DB_PASSWORD",
-      "SESSION_DRIVER", "SESSION_ENCRYPT", "SESSION_SECURE_COOKIE", "SESSION_HTTP_ONLY",
-      "SESSION_SAME_SITE", "SESSION_PATH", "QUEUE_CONNECTION", "CACHE_STORE", "CACHE_LIMITER",
-      "GATEWAY_ORDER_EXPIRY_MINUTES", "GATEWAY_LATE_PAYMENT_GRACE_HOURS",
-      "GATEWAY_VERIFICATION_NODE_ID", "GATEWAY_WEBHOOK_ALLOW_INSECURE",
-      "GATEWAY_ALLOW_INSECURE_REDIRECTS", "GATEWAY_ENABLE_PAYTM_BUSINESS",
-    ];
+    $allowed = ["APP_", "ASSET_", "TRUSTED_", "ALLOW_", "LOG_", "DB_", "SESSION_", "QUEUE_", "CACHE_", "GATEWAY_", "MAIL_", "BROADCAST_", "PAYTM_", "INSTALLER_", "VITE_"];
     $vals = [];
-    foreach ($keys as $k) {
-      $v = getenv($k);
-      if ($v !== false && $v !== "") $vals[$k] = $v;
+    foreach (getenv() ?: [] as $k => $v) {
+      foreach ($allowed as $prefix) {
+        if (str_starts_with($k, $prefix) && $v !== "") { $vals[$k] = $v; break; }
+      }
     }
+    $fmt = function (string $v): string {
+      if (preg_match("/\s|[#\"]/", $v)) return "\"" . addcslashes($v, "\\\"") . "\"";
+      return $v;
+    };
     $out = [];
     $seen = [];
     foreach ($lines as $line) {
       if (preg_match("/^([A-Z0-9_]+)=/", $line, $m)) {
         $k = $m[1];
         $seen[$k] = true;
-        $out[] = array_key_exists($k, $vals) ? $k . "=" . $vals[$k] : $line;
+        $out[] = array_key_exists($k, $vals) ? $k . "=" . $fmt($vals[$k]) : $line;
       } else {
         $out[] = $line;
       }
     }
     foreach ($vals as $k => $v) {
-      if (!isset($seen[$k])) $out[] = $k . "=" . $v;
+      if (!isset($seen[$k])) $out[] = $k . "=" . $fmt($v);
     }
     file_put_contents($envFile, implode("\n", $out) . "\n", LOCK_EX);
   '
